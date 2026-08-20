@@ -1,0 +1,716 @@
+<title>FY26 Bonus Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --ground:#E8EBEF; --surface:#FCFCFD; --surface-2:#F1F4F7; --surface-3:#E4E9EE;
+  --ink:#0F141A; --ink-2:#48535F; --ink-3:#6E7A87;
+  --line:#D3D9E1; --line-2:#E3E8ED;
+  --accent:#A85B10; --accent-2:#8A4A0C; --accent-soft:#F4E6D5;
+  --pos:#1D5FA8; --pos-soft:#DEE9F5;
+  --neg:#A3213F; --neg-soft:#F7DFE4;
+  --shadow:0 1px 2px rgba(15,20,26,.06), 0 8px 24px -12px rgba(15,20,26,.18);
+  --grid:rgba(15,20,26,.055);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0A0E13; --surface:#12181F; --surface-2:#19212A; --surface-3:#212B36;
+    --ink:#E9EEF4; --ink-2:#A4AFBC; --ink-3:#78848F;
+    --line:#27323D; --line-2:#1D2731;
+    --accent:#C57A25; --accent-2:#DB9440; --accent-soft:#33240F;
+    --pos:#4A8ED4; --pos-soft:#16273A;
+    --neg:#D25872; --neg-soft:#331723;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -14px rgba(0,0,0,.7);
+    --grid:rgba(233,238,244,.06);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0A0E13; --surface:#12181F; --surface-2:#19212A; --surface-3:#212B36;
+  --ink:#E9EEF4; --ink-2:#A4AFBC; --ink-3:#78848F;
+  --line:#27323D; --line-2:#1D2731;
+  --accent:#C57A25; --accent-2:#DB9440; --accent-soft:#33240F;
+  --pos:#4A8ED4; --pos-soft:#16273A;
+  --neg:#D25872; --neg-soft:#331723;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -14px rgba(0,0,0,.7);
+  --grid:rgba(233,238,244,.06);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.num{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace; font-variant-numeric:tabular-nums;}
+
+.wrap{max-width:1280px; margin:0 auto; padding:0 20px 72px;}
+
+/* ---------- masthead ---------- */
+header.mast{
+  border-bottom:1px solid var(--line); background:var(--surface);
+  padding:26px 0 20px; margin-bottom:22px;
+}
+.mast-in{max-width:1280px; margin:0 auto; padding:0 20px; display:flex; flex-wrap:wrap; align-items:flex-end; gap:18px 28px; justify-content:space-between;}
+h1{
+  font-family:"Instrument Serif",Georgia,"Times New Roman",serif; font-weight:400;
+  font-size:clamp(30px,4.4vw,46px); line-height:1.02; margin:0; letter-spacing:-.012em; text-wrap:balance;
+}
+h1 em{font-style:italic; color:var(--accent);}
+.mast-meta{display:flex; gap:26px; flex-wrap:wrap;}
+.meta-item{display:flex; flex-direction:column; gap:2px;}
+.eyebrow{
+  font-size:10.5px; font-weight:600; letter-spacing:.11em; text-transform:uppercase; color:var(--ink-3);
+}
+.meta-val{font-size:14px; font-weight:600;}
+
+/* ---------- KPI strip ---------- */
+.kpis{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+  background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden;
+  box-shadow:var(--shadow); margin-bottom:22px;
+}
+.kpi{background:var(--surface); padding:16px 18px 18px; display:flex; flex-direction:column; gap:6px; min-width:0;}
+.kpi-val{font-family:"Instrument Serif",Georgia,serif; font-size:clamp(26px,3.2vw,38px); line-height:1; letter-spacing:-.01em; font-variant-numeric:tabular-nums;}
+.kpi-sub{font-size:12px; color:var(--ink-3);}
+.kpi.is-goal .kpi-val.pos{color:var(--pos)} .kpi.is-goal .kpi-val.neg{color:var(--neg)}
+
+/* ---------- layout ---------- */
+.cols{display:grid; grid-template-columns:330px minmax(0,1fr); gap:22px; align-items:start;}
+.panel{
+  background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow);
+}
+.panel + .panel{margin-top:22px}
+.panel-hd{
+  padding:14px 18px; border-bottom:1px solid var(--line-2); display:flex; align-items:baseline; gap:12px; justify-content:space-between; flex-wrap:wrap;
+}
+.panel-hd h2{font-size:14px; font-weight:700; margin:0; letter-spacing:-.005em;}
+.panel-hd .hint{font-size:12px; color:var(--ink-3);}
+.panel-bd{padding:18px}
+aside{position:sticky; top:16px;}
+
+/* ---------- controls ---------- */
+.ctl{display:flex; flex-direction:column; gap:7px; padding:14px 0; border-bottom:1px dashed var(--line);}
+.ctl:first-child{padding-top:0} .ctl:last-child{border-bottom:0; padding-bottom:0}
+.ctl-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px;}
+.ctl-lab{font-size:12.5px; font-weight:600; color:var(--ink-2);}
+.ctl-out{font-size:14px; font-weight:600;}
+input[type=range]{
+  -webkit-appearance:none; appearance:none; width:100%; height:22px; background:transparent; margin:0; cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:5px; border-radius:3px; background:var(--surface-3);}
+input[type=range]::-moz-range-track{height:5px; border-radius:3px; background:var(--surface-3);}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:17px; height:17px; border-radius:50%; background:var(--accent);
+  border:2.5px solid var(--surface); box-shadow:0 0 0 1px var(--accent); margin-top:-6px;
+}
+input[type=range]::-moz-range-thumb{
+  width:12px; height:12px; border-radius:50%; background:var(--accent); border:2.5px solid var(--surface); box-shadow:0 0 0 1px var(--accent);
+}
+input[type=range]:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:4px;}
+.ticks{display:flex; justify-content:space-between; font-size:10.5px; color:var(--ink-3);}
+.benchmark{font-size:11.5px; color:var(--ink-3); display:flex; gap:5px; align-items:center;}
+.benchmark b{color:var(--ink-2); font-weight:600;}
+
+.seg{display:grid; grid-template-columns:repeat(6,1fr); gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+.seg button{
+  font:inherit; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums;
+  padding:9px 0; background:var(--surface); color:var(--ink-2); border:0; border-right:1px solid var(--line-2); cursor:pointer;
+}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent); color:#fff;}
+.seg button:hover:not([aria-pressed="true"]){background:var(--surface-2); color:var(--ink);}
+.seg button:focus-visible{outline:2px solid var(--accent); outline-offset:-3px;}
+
+.field{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px dashed var(--line);}
+.field:last-child{border-bottom:0}
+.field label{font-size:12.5px; color:var(--ink-2); font-weight:500;}
+.field input, .field select{
+  font:inherit; font-size:13px; font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums;
+  width:118px; padding:6px 8px; text-align:right; color:var(--ink);
+  background:var(--surface-2); border:1px solid var(--line); border-radius:6px;
+}
+.field select{text-align:left; font-family:"Public Sans",sans-serif;}
+.field input:focus, .field select:focus{outline:2px solid var(--accent); outline-offset:1px;}
+
+details.more{border-top:1px solid var(--line); margin-top:16px; padding-top:12px;}
+details.more summary{
+  cursor:pointer; font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); list-style:none;
+}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+ "; color:var(--accent); font-weight:700;}
+details.more[open] summary::before{content:"– ";}
+details.more summary:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:3px;}
+
+/* ---------- scenario chips ---------- */
+.chips{display:flex; flex-wrap:wrap; gap:8px;}
+.chip{
+  font:inherit; font-size:12.5px; font-weight:600; padding:7px 13px; border-radius:999px; cursor:pointer;
+  background:var(--surface-2); color:var(--ink-2); border:1px solid var(--line);
+}
+.chip:hover{border-color:var(--accent); color:var(--ink);}
+.chip[aria-pressed="true"]{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-2);}
+.chip:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+:root[data-theme="dark"] .chip[aria-pressed="true"], :root:not([data-theme="light"]) .chip[aria-pressed="true"]{color:var(--accent-2);}
+
+/* ---------- chart ---------- */
+.chart-box{position:relative}
+svg.chart{display:block; width:100%; height:auto; overflow:visible;}
+.tip{
+  position:absolute; pointer-events:none; opacity:0; transition:opacity .12s;
+  background:var(--surface); border:1px solid var(--line); border-radius:8px; box-shadow:var(--shadow);
+  padding:9px 11px; font-size:12px; min-width:172px; z-index:5;
+}
+.tip.on{opacity:1}
+.tip .tip-hd{font-weight:700; margin-bottom:6px; font-size:12px;}
+.tip-row{display:flex; justify-content:space-between; gap:14px; color:var(--ink-2);}
+.tip-row b{color:var(--ink); font-weight:600;}
+
+/* ---------- matrix ---------- */
+.scroll{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+table.mx{border-collapse:separate; border-spacing:2px; width:100%; min-width:560px;}
+table.mx th{font-size:11px; font-weight:600; color:var(--ink-3); padding:5px 6px; text-align:right; white-space:nowrap;}
+table.mx thead th{text-align:center; letter-spacing:.03em;}
+table.mx th.rh{text-align:right; font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; color:var(--ink-2); font-size:12px;}
+table.mx td{padding:0}
+.cell{
+  width:100%; display:block; border:0; border-radius:5px; cursor:pointer;
+  font:inherit; font-size:12.5px; font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums;
+  padding:8px 6px; text-align:center; color:var(--ink); background:var(--surface-2);
+}
+.cell:hover{box-shadow:inset 0 0 0 2px var(--accent);}
+.cell:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+.cell.here{box-shadow:inset 0 0 0 2px var(--accent);}
+.mx-key{display:flex; align-items:center; gap:10px; font-size:11.5px; color:var(--ink-3); margin-top:12px; flex-wrap:wrap;}
+.ramp{display:flex; height:9px; border-radius:3px; overflow:hidden; width:150px;}
+.ramp i{flex:1}
+
+/* ---------- breakdown table ---------- */
+table.bd{width:100%; border-collapse:collapse; font-size:13.5px;}
+table.bd td{padding:8px 0; border-bottom:1px solid var(--line-2);}
+table.bd tr:last-child td{border-bottom:0}
+table.bd td:last-child{text-align:right; font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; font-weight:500;}
+table.bd tr.rule td{border-top:1.5px solid var(--line); font-weight:700;}
+table.bd td.lab{color:var(--ink-2)}
+table.bd tr.rule td.lab{color:var(--ink)}
+.neg-v{color:var(--neg)}
+
+/* ---------- scenario table ---------- */
+table.sc{width:100%; border-collapse:collapse; font-size:13px; min-width:520px;}
+table.sc th{font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); text-align:right; padding:0 0 9px; white-space:nowrap;}
+table.sc th:first-child{text-align:left}
+table.sc td{padding:9px 0; border-top:1px solid var(--line-2); text-align:right; font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums;}
+table.sc td:first-child{text-align:left; font-family:"Public Sans",sans-serif; font-weight:600;}
+table.sc tr.cur td{color:var(--accent-2)}
+
+footer.foot{margin-top:34px; padding-top:18px; border-top:1px solid var(--line); font-size:12px; color:var(--ink-3); display:flex; flex-direction:column; gap:7px;}
+footer.foot b{color:var(--ink-2); font-weight:600;}
+
+@media (max-width:1000px){
+  .cols{grid-template-columns:1fr}
+  aside{position:static}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:520px){
+  .kpis{grid-template-columns:1fr}
+  .mast-meta{gap:18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important; animation:none !important}}
+</style>
+
+<header class="mast">
+  <div class="mast-in">
+    <h1>FY26 <em>Bonus</em> Model</h1>
+    <div class="mast-meta">
+      <div class="meta-item"><span class="eyebrow">Fiscal year</span><span class="meta-val">Nov 1 2025 – Oct 31 2026</span></div>
+      <div class="meta-item"><span class="eyebrow">Actuals through</span><span class="meta-val num">Aug 15 2026</span></div>
+      <div class="meta-item"><span class="eyebrow">Booked to date</span><span class="meta-val num">1,710.3 hrs · $1.36m</span></div>
+      <div class="meta-item"><span class="eyebrow">Weekdays left</span><span class="meta-val num" id="mWd">55</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="kpis">
+    <div class="kpi"><span class="eyebrow">Total compensation</span><span class="kpi-val num" id="kComp">—</span><span class="kpi-sub" id="kCompSub">—</span></div>
+    <div class="kpi"><span class="eyebrow">Bonus</span><span class="kpi-val num" id="kBonus">—</span><span class="kpi-sub" id="kBonusSub">—</span></div>
+    <div class="kpi"><span class="eyebrow">Take-home cash</span><span class="kpi-val num" id="kNet">—</span><span class="kpi-sub" id="kNetSub">—</span></div>
+    <div class="kpi is-goal"><span class="eyebrow">Against goal</span><span class="kpi-val num" id="kGoal">—</span><span class="kpi-sub" id="kGoalSub">—</span></div>
+  </div>
+
+  <div class="cols">
+
+    <aside>
+      <div class="panel">
+        <div class="panel-hd"><h2>Levers</h2><span class="hint">Aug 16 → Oct 31</span></div>
+        <div class="panel-bd">
+
+          <div class="ctl">
+            <div class="ctl-top"><span class="ctl-lab">Hours per billable weekday</span><span class="ctl-out num" id="oWd">8.0</span></div>
+            <input type="range" id="sWd" min="4" max="12" step="0.1" value="8" aria-label="Hours per billable weekday">
+            <div class="benchmark">Your pace: <b>7.7</b> all year · <b>8.4</b> last 13 weeks</div>
+          </div>
+
+          <div class="ctl">
+            <div class="ctl-top"><span class="ctl-lab">Hours per weekend day</span><span class="ctl-out num" id="oWe">1.0</span></div>
+            <input type="range" id="sWe" min="0" max="6" step="0.1" value="1" aria-label="Hours per weekend day">
+            <div class="benchmark">Your pace: <b>1.7</b> per weekend day</div>
+          </div>
+
+          <div class="ctl">
+            <div class="ctl-top"><span class="ctl-lab">Weekdays off before Oct 31</span><span class="ctl-out num" id="oOff">1</span></div>
+            <input type="range" id="sOff" min="0" max="20" step="1" value="1" aria-label="Weekdays off before October 31">
+            <div class="benchmark">Labor Day is <b>1</b> of these</div>
+          </div>
+
+          <div class="ctl">
+            <div class="ctl-top"><span class="ctl-lab">Bonus pool %</span><span class="ctl-out num" id="oPct">32%</span></div>
+            <div class="seg" id="segPct" role="group" aria-label="Bonus pool percentage"></div>
+          </div>
+
+          <div class="ctl">
+            <div class="ctl-top"><span class="ctl-lab">Go-forward bill rate</span><span class="ctl-out num" id="oRate">$825</span></div>
+            <input type="range" id="sRate" min="600" max="1100" step="25" value="825" aria-label="Go-forward bill rate">
+            <div class="benchmark">Blended to date: <b>$796</b></div>
+          </div>
+
+          <details class="more">
+            <summary>Salary, goal &amp; tax</summary>
+            <div class="field"><label for="fBase">Base salary</label><input type="number" id="fBase" value="160000" step="5000"></div>
+            <div class="field"><label for="fGoal">Total comp goal</label><input type="number" id="fGoal" value="550000" step="10000"></div>
+            <div class="field"><label for="fStatus">Filing status</label>
+              <select id="fStatus">
+                <option value="single" selected>Single</option>
+                <option value="mfj">Married, joint</option>
+                <option value="hoh">Head of household</option>
+              </select>
+            </div>
+            <div class="field"><label for="fState">State + local rate</label><input type="number" id="fState" value="0" step="0.5" min="0" max="15"></div>
+            <div class="field"><label for="fDefer">401(k) / HSA deferral</label><input type="number" id="fDefer" value="24500" step="500" min="0"></div>
+            <div class="field"><label for="fOther">Other income</label><input type="number" id="fOther" value="0" step="1000" min="0"></div>
+          </details>
+
+        </div>
+      </div>
+    </aside>
+
+    <main>
+
+      <div class="panel">
+        <div class="panel-hd">
+          <h2>Compensation build to the October 31 close</h2>
+          <span class="hint">Cumulative total comp at the current plan</span>
+        </div>
+        <div class="panel-bd">
+          <div class="chart-box" id="chartBox">
+            <svg class="chart" id="chart" viewBox="0 0 760 320" role="img" aria-labelledby="chTitle"></svg>
+            <div class="tip" id="tip" role="status"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">
+          <h2>Where the money lands</h2>
+          <span class="hint" id="bdHint">—</span>
+        </div>
+        <div class="panel-bd">
+          <table class="bd" id="bdTable"></table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">
+          <h2>Hours per weekday against bonus %</h2>
+          <span class="hint">Total comp · click any cell to load it</span>
+        </div>
+        <div class="panel-bd">
+          <div class="scroll"><table class="mx" id="matrix"></table></div>
+          <div class="mx-key">
+            <span>Short of goal</span>
+            <span class="ramp" id="ramp"></span>
+            <span>Past goal</span>
+            <span style="margin-left:auto">Goal <b class="num" id="keyGoal">$550,000</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">
+          <h2>Five ways the rest of the year could go</h2>
+          <span class="hint">Click a scenario to load its assumptions</span>
+        </div>
+        <div class="panel-bd">
+          <div class="chips" id="chips"></div>
+          <div class="scroll" style="margin-top:16px"><table class="sc" id="scTable"></table></div>
+        </div>
+      </div>
+
+      <footer class="foot">
+        <div><b>The formula.</b> Total comp = hours billed × bill rate × bonus %. Bonus = total comp less base salary. Actuals through Aug 15, 2026 come from your daily tracker: 1,710.3 hours and $1,360,877 of collections.</div>
+        <div><b>The tax estimate</b> uses 2026 federal brackets, Social Security to the $184,500 wage base, Medicare including the 0.9% surtax, and whatever state rate you set. It taxes the whole fiscal-year package as if it landed in one calendar year. Your bonus is normally paid after the October close, so the cash actually splits across two W-2 years — plan quarterly estimates off that split, not off this number.</div>
+        <div><b>Not tax advice.</b> No AMT, credits, itemised deductions, or multi-state allocation.</div>
+      </footer>
+
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- constants from the tracker ---------------- */
+  const H0 = 1710.3, C0 = 1360877.5;
+  const AS_OF = new Date(2026, 7, 15);     // Aug 15 2026
+  const FY_END = new Date(2026, 9, 31);    // Oct 31 2026
+  const DAY = 86400000;
+
+  const BRACKETS = {
+    single:[[0,12400,.10],[12400,50400,.12],[50400,105700,.22],[105700,201775,.24],[201775,256225,.32],[256225,640600,.35],[640600,Infinity,.37]],
+    mfj:   [[0,24800,.10],[24800,100800,.12],[100800,211400,.22],[211400,403550,.24],[403550,512450,.32],[512450,768700,.35],[768700,Infinity,.37]],
+    hoh:   [[0,17700,.10],[17700,67450,.12],[67450,105700,.22],[105700,201775,.24],[201775,256225,.32],[256225,640600,.35],[640600,Infinity,.37]]
+  };
+  const STD = {single:16100, mfj:32200, hoh:24150};
+  const ADDL_MED_TH = {single:200000, mfj:250000, hoh:200000};
+  const SS_BASE = 184500, SS_RATE = .062, MED_RATE = .0145, ADDL_MED = .009;
+
+  /* remaining calendar, computed once */
+  const remDays = [];
+  for(let t = AS_OF.getTime() + DAY; t <= FY_END.getTime(); t += DAY) remDays.push(new Date(t));
+  const WEEKDAYS = remDays.filter(d => d.getDay() >= 1 && d.getDay() <= 5).length;
+  const WEEKENDS = remDays.length - WEEKDAYS;
+  document.getElementById("mWd").textContent = WEEKDAYS;
+
+  /* week buckets: Aug 16 through Oct 31, Monday-anchored, first bucket absorbs the stub */
+  const WEEKS = (function(){
+    const out = [];
+    let cur = {start:remDays[0], end:remDays[0], wd:0, we:0};
+    for(const d of remDays){
+      const isMon = d.getDay() === 1;
+      if(isMon && (d.getTime() - cur.start.getTime()) > 6*DAY){ out.push(cur); cur = {start:d, end:d, wd:0, we:0}; }
+      cur.end = d;
+      if(d.getDay() >= 1 && d.getDay() <= 5) cur.wd++; else cur.we++;
+    }
+    out.push(cur);
+    return out;
+  })();
+
+  const PCTS = [.30,.31,.32,.33,.34,.35];
+  const HOUR_STEPS = []; for(let h = 4; h <= 12.0001; h += 0.5) HOUR_STEPS.push(Math.round(h*10)/10);
+
+  const SCENARIOS = [
+    {name:"Dial Back",    wd:6.0,  we:0.5, off:6, note:"Protect the evenings, take real time off"},
+    {name:"Current Pace", wd:7.7,  we:1.0, off:2, note:"The weekday average you have actually run"},
+    {name:"Plan",         wd:8.5,  we:1.5, off:2, note:"A step up, one weekend morning a week"},
+    {name:"Push",         wd:9.5,  we:2.0, off:1, note:"Heavy staffing through the close"},
+    {name:"Max Effort",   wd:11.0, we:3.0, off:0, note:"Everything the calendar allows"}
+  ];
+
+  /* ---------------- state ---------------- */
+  const S = {wd:8, we:1, off:1, pct:.32, rate:825, base:160000, goal:550000,
+             status:"single", state:0, defer:24500, other:0};
+
+  /* ---------------- model ---------------- */
+  function project(o){
+    const wd = Math.max(0, WEEKDAYS - o.off);
+    const remHours = wd*o.wd + WEEKENDS*o.we;
+    const hours = H0 + remHours;
+    const collections = C0 + remHours*o.rate;
+    const comp = collections * o.pct;
+    return {billableWeekdays:wd, remHours, hours, collections, comp, bonus:comp - o.base};
+  }
+
+  function fedTax(taxable, status){
+    let t = 0;
+    for(const [lo,hi,r] of BRACKETS[status]) t += Math.max(0, Math.min(taxable, hi) - lo) * r;
+    return t;
+  }
+
+  function taxes(comp, o){
+    const gross = comp + o.other;
+    const taxable = Math.max(0, gross - o.defer - STD[o.status]);
+    const fed = fedTax(taxable, o.status);
+    const ss  = Math.min(comp, SS_BASE) * SS_RATE;
+    const med = comp * MED_RATE + Math.max(0, comp - ADDL_MED_TH[o.status]) * ADDL_MED;
+    const st  = Math.max(0, gross - o.defer) * (o.state/100);
+    const total = fed + ss + med + st;
+    return {gross, taxable, fed, ss, med, state:st, total, net:gross - o.defer - total,
+            rate: gross ? total/gross : 0};
+  }
+
+  /* comp for an arbitrary (hoursPerWeekday, pct) pair, holding everything else */
+  function compAt(hpw, pct){
+    return project(Object.assign({}, S, {wd:hpw, pct:pct})).comp;
+  }
+
+  /* ---------------- formatting ---------------- */
+  const usd0 = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+  const usdK = v => (Math.abs(v) >= 1000 ? "$" + Math.round(v/1000).toLocaleString("en-US") + "k" : usd0.format(v));
+  const num1 = new Intl.NumberFormat("en-US",{minimumFractionDigits:1,maximumFractionDigits:1});
+  const num0 = new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
+  const pctF = v => (v*100).toFixed(0) + "%";
+  const mdy  = d => d.toLocaleDateString("en-US",{month:"short", day:"numeric"});
+
+  /* ---------------- diverging scale around the goal ---------------- */
+  function cellStyle(comp, goal){
+    const spread = Math.max(goal*0.14, 1);
+    const t = Math.max(-1, Math.min(1, (comp - goal)/spread));
+    const mag = Math.abs(t);
+    const cs = getComputedStyle(document.documentElement);
+    const dark = document.documentElement.dataset.theme === "dark" ||
+                 (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+    if(mag < 0.06) return {background:"var(--surface-2)", color:"var(--ink)"};
+    const hue = t > 0 ? (dark ? "74,142,212" : "29,95,168") : (dark ? "210,88,114" : "163,33,63");
+    const a = dark ? 0.10 + mag*0.32 : 0.09 + mag*0.30;
+    return {background:`rgba(${hue},${a.toFixed(3)})`, color:"var(--ink)"};
+  }
+
+  /* ================= render ================= */
+  const $ = id => document.getElementById(id);
+
+  function renderKPIs(p, t){
+    $("kComp").textContent  = usd0.format(p.comp);
+    $("kCompSub").textContent = num0.format(p.hours) + " hrs × " + usd0.format(S.rate) + " × " + pctF(S.pct);
+    $("kBonus").textContent = usd0.format(p.bonus);
+    $("kBonusSub").textContent = "after " + usd0.format(S.base) + " base salary";
+    $("kNet").textContent   = usd0.format(t.net);
+    $("kNetSub").textContent = pctF(t.rate) + " effective tax · " + usd0.format(S.defer) + " deferred";
+    const gap = p.comp - S.goal;
+    const gEl = $("kGoal");
+    gEl.textContent = (gap >= 0 ? "+" : "−") + usd0.format(Math.abs(gap)).replace("$","$");
+    gEl.className = "kpi-val num " + (gap >= 0 ? "pos" : "neg");
+    const needCollections = S.goal / S.pct;
+    const needHours = Math.max(0, (needCollections - C0) / S.rate);
+    const perDay = p.billableWeekdays > 0 ? Math.max(0, (needHours - WEEKENDS*S.we) / p.billableWeekdays) : 0;
+    $("kGoalSub").textContent = gap >= 0
+      ? "goal cleared at " + num1.format(perDay) + " hrs/weekday"
+      : "needs " + num1.format(perDay) + " hrs/weekday";
+  }
+
+  function renderBreakdown(p, t){
+    $("bdHint").textContent = pctF(S.pct) + " of " + usd0.format(p.collections) + " collected";
+    const rows = [
+      ["Projected collections", usd0.format(p.collections), ""],
+      ["Bonus pool at " + pctF(S.pct), usd0.format(p.comp), "rule"],
+      ["Base salary", "(" + usd0.format(S.base).slice(1) + ")", ""],
+      ["Bonus", usd0.format(p.bonus), "rule"],
+      ["Pre-tax deferral", "(" + usd0.format(S.defer).slice(1) + ")", "gap"],
+      ["Federal income tax", "(" + usd0.format(t.fed).slice(1) + ")", ""],
+      ["Social Security", "(" + usd0.format(t.ss).slice(1) + ")", ""],
+      ["Medicare", "(" + usd0.format(t.med).slice(1) + ")", ""],
+      ["State + local", S.state > 0 ? "(" + usd0.format(t.state).slice(1) + ")" : "—", ""],
+      ["Take-home cash", usd0.format(t.net), "rule"]
+    ];
+    $("bdTable").innerHTML = rows.map(([l,v,cls]) =>
+      `<tr class="${cls === "rule" ? "rule" : ""}"><td class="lab">${l}</td><td${v.startsWith("(") ? ' class="neg-v"' : ""}>${v}</td></tr>`
+    ).join("");
+  }
+
+  function renderMatrix(){
+    const head = "<thead><tr><th></th>" + PCTS.map(p => `<th>${pctF(p)}</th>`).join("") + "</tr></thead>";
+    const body = HOUR_STEPS.map(h => {
+      const cells = PCTS.map(p => {
+        const c = compAt(h, p);
+        const st = cellStyle(c, S.goal);
+        const here = Math.abs(h - S.wd) < 0.25 && Math.abs(p - S.pct) < 0.005;
+        return `<td><button class="cell${here ? " here" : ""}" style="background:${st.background};color:${st.color}"
+          data-h="${h}" data-p="${p}"
+          title="${num1.format(h)} hrs/weekday at ${pctF(p)} → ${usd0.format(c)} total comp">${usdK(c)}</button></td>`;
+      }).join("");
+      return `<tr><th class="rh">${num1.format(h)}</th>${cells}</tr>`;
+    }).join("");
+    $("matrix").innerHTML = head + "<tbody>" + body + "</tbody>";
+    $("keyGoal").textContent = usd0.format(S.goal);
+    $("matrix").querySelectorAll(".cell").forEach(b => b.addEventListener("click", () => {
+      S.wd = parseFloat(b.dataset.h); S.pct = parseFloat(b.dataset.p);
+      $("sWd").value = S.wd; syncSeg(); render();
+    }));
+  }
+
+  function renderScenarios(){
+    const results = SCENARIOS.map(sc => {
+      const p = project(Object.assign({}, S, {wd:sc.wd, we:sc.we, off:sc.off}));
+      return {sc, p, t:taxes(p.comp, S)};
+    });
+    const max = Math.max.apply(null, results.map(r => r.p.comp));
+    $("chips").innerHTML = SCENARIOS.map((sc,i) => {
+      const on = Math.abs(S.wd - sc.wd) < 0.05 && Math.abs(S.we - sc.we) < 0.05 && S.off === sc.off;
+      return `<button class="chip" data-i="${i}" aria-pressed="${on}" title="${sc.note}">${sc.name}</button>`;
+    }).join("");
+    $("chips").querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+      const sc = SCENARIOS[+b.dataset.i];
+      S.wd = sc.wd; S.we = sc.we; S.off = sc.off;
+      $("sWd").value = sc.wd; $("sWe").value = sc.we; $("sOff").value = sc.off;
+      render();
+    }));
+    $("scTable").innerHTML =
+      `<thead><tr><th>Scenario</th><th>Hrs / weekday</th><th>FY hours</th><th>Total comp</th><th>Bonus</th><th>Take-home</th></tr></thead><tbody>` +
+      results.map(r => {
+        const on = Math.abs(S.wd - r.sc.wd) < 0.05 && Math.abs(S.we - r.sc.we) < 0.05 && S.off === r.sc.off;
+        return `<tr class="${on ? "cur" : ""}"><td>${r.sc.name}</td>
+          <td>${num1.format(r.sc.wd)}</td>
+          <td>${num0.format(r.p.hours)}</td>
+          <td>${usd0.format(r.p.comp)}</td>
+          <td>${usd0.format(r.p.bonus)}</td>
+          <td>${usd0.format(r.t.net)}</td></tr>`;
+      }).join("") + "</tbody>";
+  }
+
+  /* ---------------- chart ---------------- */
+  let chartPts = [];
+  function renderChart(p){
+    const W = 760, H = 320, mL = 66, mR = 96, mT = 22, mB = 40;
+    const iw = W - mL - mR, ih = H - mT - mB;
+
+    const pts = [{date:AS_OF, hours:H0, comp:C0*S.pct, coll:C0}];
+    let hours = H0;
+    for(const w of WEEKS){
+      const wd = w.wd, we = w.we;
+      hours += wd*S.wd + we*S.we;   // days off are already netted into the totals below
+      const coll = C0 + (hours - H0)*S.rate;
+      pts.push({date:w.end, hours, comp:coll*S.pct, coll});
+    }
+    /* net the days off out of the last-mile so the endpoint ties to the KPI */
+    const overshoot = pts[pts.length-1].hours - p.hours;
+    if(Math.abs(overshoot) > 0.001){
+      const n = pts.length - 1;
+      for(let i = 1; i <= n; i++){
+        pts[i].hours -= overshoot * (i/n);
+        pts[i].coll = C0 + (pts[i].hours - H0)*S.rate;
+        pts[i].comp = pts[i].coll*S.pct;
+      }
+    }
+
+    const yMax = Math.max(p.comp, S.goal) * 1.08;
+    const yMin = Math.min(pts[0].comp, S.goal*0.55);
+    const t0 = pts[0].date.getTime(), t1 = pts[pts.length-1].date.getTime();
+    const X = d => mL + (d.getTime() - t0)/(t1 - t0)*iw;
+    const Y = v => mT + ih - (v - yMin)/(yMax - yMin)*ih;
+
+    const ticks = [];
+    const step = Math.pow(10, Math.floor(Math.log10(yMax - yMin))) / 2;
+    for(let v = Math.ceil(yMin/step)*step; v <= yMax; v += step) ticks.push(v);
+
+    const line = pts.map((q,i) => (i ? "L" : "M") + X(q.date).toFixed(1) + " " + Y(q.comp).toFixed(1)).join(" ");
+    const area = line + ` L ${X(pts[pts.length-1].date).toFixed(1)} ${(mT+ih).toFixed(1)} L ${X(pts[0].date).toFixed(1)} ${(mT+ih).toFixed(1)} Z`;
+
+    const last = pts[pts.length-1];
+    const cleared = last.comp >= S.goal;
+    let crossLabel = "";
+    for(let i = 1; i < pts.length; i++){
+      if(pts[i-1].comp < S.goal && pts[i].comp >= S.goal){
+        const cxp = X(pts[i].date), flip = cxp > mL + iw*0.55;
+        crossLabel = `<line x1="${cxp.toFixed(1)}" y1="${mT}" x2="${cxp.toFixed(1)}" y2="${mT+ih}" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2 3" opacity=".5"/>
+          <text x="${(flip ? cxp-6 : cxp+6).toFixed(1)}" y="${mT+10}" text-anchor="${flip ? "end" : "start"}" font-size="10.5" fill="var(--accent-2)" font-family="Public Sans, sans-serif" font-weight="600">clears goal ${mdy(pts[i].date)}</text>`;
+        break;
+      }
+    }
+
+    const svg = `
+      <title id="chTitle">Cumulative total compensation from August 16 to October 31, ending at ${usd0.format(last.comp)} against a ${usd0.format(S.goal)} goal</title>
+      <defs>
+        <linearGradient id="fadeFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity=".20"/>
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      ${ticks.map(v => `<line x1="${mL}" y1="${Y(v).toFixed(1)}" x2="${mL+iw}" y2="${Y(v).toFixed(1)}" stroke="var(--grid)" stroke-width="1"/>
+        <text x="${mL-10}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace">${usdK(v)}</text>`).join("")}
+      <line x1="${mL}" y1="${Y(S.goal).toFixed(1)}" x2="${mL+iw}" y2="${Y(S.goal).toFixed(1)}" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="${mL+7}" y="${(Y(S.goal)-6).toFixed(1)}" font-size="11" font-weight="700" fill="var(--ink-2)" font-family="Public Sans, sans-serif">Goal <tspan font-family="IBM Plex Mono, monospace" font-weight="400" fill="var(--ink-3)">${usd0.format(S.goal)}</tspan></text>
+      <path d="${area}" fill="url(#fadeFill)"/>
+      <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${crossLabel}
+      <circle cx="${X(last.date).toFixed(1)}" cy="${Y(last.comp).toFixed(1)}" r="5" fill="${cleared ? "var(--pos)" : "var(--neg)"}" stroke="var(--surface)" stroke-width="2"/>
+      <text x="${(X(last.date)+11).toFixed(1)}" y="${(Y(last.comp) + (Math.abs(Y(last.comp)-Y(S.goal)) < 15 ? (cleared ? -8 : 16) : 4)).toFixed(1)}" font-size="12.5" font-weight="700" fill="var(--ink)" font-family="IBM Plex Mono, monospace">${usd0.format(last.comp)}</text>
+      ${pts.filter((q,i) => i === 0 || i === Math.floor(pts.length/2) || i === pts.length-1).map(q =>
+        `<text x="${X(q.date).toFixed(1)}" y="${H-14}" text-anchor="middle" font-size="10.5" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace">${mdy(q.date)}</text>`).join("")}
+      <line x1="${mL}" y1="${mT+ih}" x2="${mL+iw}" y2="${mT+ih}" stroke="var(--line)" stroke-width="1"/>
+      <line class="cross" x1="0" y1="${mT}" x2="0" y2="${mT+ih}" stroke="var(--ink-3)" stroke-width="1" opacity="0"/>
+      <circle class="crossdot" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" opacity="0"/>
+      <rect x="${mL}" y="${mT}" width="${iw}" height="${ih}" fill="transparent" id="hitArea"/>
+    `;
+    const el = $("chart");
+    el.innerHTML = svg;
+    chartPts = pts.map(q => ({x:X(q.date), y:Y(q.comp), d:q}));
+    wireHover(el, W, mL, iw);
+  }
+
+  function wireHover(svg, W, mL, iw){
+    const box = $("chartBox"), tip = $("tip");
+    const cross = svg.querySelector(".cross"), dot = svg.querySelector(".crossdot");
+    function move(ev){
+      const r = svg.getBoundingClientRect();
+      const cx = (ev.clientX - r.left) / r.width * W;
+      let best = chartPts[0];
+      for(const q of chartPts) if(Math.abs(q.x - cx) < Math.abs(best.x - cx)) best = q;
+      cross.setAttribute("x1", best.x); cross.setAttribute("x2", best.x); cross.setAttribute("opacity", ".35");
+      dot.setAttribute("cx", best.x); dot.setAttribute("cy", best.y); dot.setAttribute("opacity", "1");
+      tip.innerHTML = `<div class="tip-hd">Week ending ${mdy(best.d.date)}</div>
+        <div class="tip-row"><span>FY hours</span><b>${num1.format(best.d.hours)}</b></div>
+        <div class="tip-row"><span>Collections</span><b>${usd0.format(best.d.coll)}</b></div>
+        <div class="tip-row"><span>Total comp</span><b>${usd0.format(best.d.comp)}</b></div>
+        <div class="tip-row"><span>vs goal</span><b>${best.d.comp >= S.goal ? "+" : "−"}${usd0.format(Math.abs(best.d.comp - S.goal))}</b></div>`;
+      const px = best.x / W * r.width;
+      tip.style.left = Math.max(0, Math.min(r.width - 190, px - 95)) + "px";
+      tip.style.top = "6px";
+      tip.classList.add("on");
+    }
+    function leave(){ tip.classList.remove("on"); cross.setAttribute("opacity","0"); dot.setAttribute("opacity","0"); }
+    svg.addEventListener("pointermove", move);
+    svg.addEventListener("pointerleave", leave);
+  }
+
+  /* ---------------- wiring ---------------- */
+  function syncSeg(){
+    $("segPct").querySelectorAll("button").forEach(b =>
+      b.setAttribute("aria-pressed", String(Math.abs(parseFloat(b.dataset.p) - S.pct) < 0.005)));
+    $("oPct").textContent = pctF(S.pct);
+  }
+
+  $("segPct").innerHTML = PCTS.map(p =>
+    `<button data-p="${p}" aria-pressed="${p === .32}">${pctF(p)}</button>`).join("");
+  $("segPct").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    S.pct = parseFloat(b.dataset.p); syncSeg(); render();
+  }));
+
+  const bind = (id, key, fmt, parse) => {
+    const el = $(id);
+    el.addEventListener("input", () => {
+      S[key] = (parse || parseFloat)(el.value);
+      render();
+    });
+  };
+  bind("sWd","wd"); bind("sWe","we"); bind("sOff","off"); bind("sRate","rate");
+  bind("fBase","base"); bind("fGoal","goal"); bind("fState","state");
+  bind("fDefer","defer"); bind("fOther","other");
+  $("fStatus").addEventListener("change", () => { S.status = $("fStatus").value; render(); });
+
+  function render(){
+    S.off = Math.min(S.off, WEEKDAYS);
+    $("oWd").textContent = num1.format(S.wd);
+    $("oWe").textContent = num1.format(S.we);
+    $("oOff").textContent = num0.format(S.off);
+    $("oRate").textContent = usd0.format(S.rate);
+    const p = project(S);
+    const t = taxes(p.comp, S);
+    renderKPIs(p, t);
+    renderBreakdown(p, t);
+    renderChart(p);
+    renderMatrix();
+    renderScenarios();
+  }
+
+  /* ramp key */
+  $("ramp").innerHTML = [-1,-0.6,-0.25,0,0.25,0.6,1].map(t => {
+    const st = cellStyle(S.goal + t*S.goal*0.14, S.goal);
+    return `<i style="background:${st.background}"></i>`;
+  }).join("");
+
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+  render();
+})();
+</script>
