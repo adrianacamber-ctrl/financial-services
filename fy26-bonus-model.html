@@ -67,7 +67,7 @@ h1 em{font-style:italic; color:var(--accent);}
 
 /* ---------- KPI strip ---------- */
 .kpis{
-  display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1px;
   background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden;
   box-shadow:var(--shadow); margin-bottom:22px;
 }
@@ -207,10 +207,13 @@ table.sc tr.cur td{color:var(--accent-2)}
 footer.foot{margin-top:34px; padding-top:18px; border-top:1px solid var(--line); font-size:12px; color:var(--ink-3); display:flex; flex-direction:column; gap:7px;}
 footer.foot b{color:var(--ink-2); font-weight:600;}
 
+@media (max-width:1180px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media (max-width:1000px){
   .cols{grid-template-columns:1fr}
   aside{position:static}
-  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:520px){
   .kpis{grid-template-columns:1fr}
@@ -225,7 +228,8 @@ footer.foot b{color:var(--ink-2); font-weight:600;}
     <div class="mast-meta">
       <div class="meta-item"><span class="eyebrow">Fiscal year</span><span class="meta-val">Nov 1 2025 – Oct 31 2026</span></div>
       <div class="meta-item"><span class="eyebrow">Actuals through</span><span class="meta-val num">Aug 15 2026</span></div>
-      <div class="meta-item"><span class="eyebrow">Booked to date</span><span class="meta-val num">1,710.3 hrs · $1.36m</span></div>
+      <div class="meta-item"><span class="eyebrow">Hours booked so far</span><span class="meta-val num">1,710.3</span></div>
+      <div class="meta-item"><span class="eyebrow">Hours projected, full year</span><span class="meta-val num" id="mFy">—</span></div>
       <div class="meta-item"><span class="eyebrow">Weekdays left</span><span class="meta-val num" id="mWd">55</span></div>
     </div>
   </div>
@@ -234,6 +238,7 @@ footer.foot b{color:var(--ink-2); font-weight:600;}
 <div class="wrap">
 
   <div class="kpis">
+    <div class="kpi"><span class="eyebrow">Fiscal year hours</span><span class="kpi-val num" id="kHours">—</span><span class="kpi-sub" id="kHoursSub">—</span></div>
     <div class="kpi"><span class="eyebrow">Total compensation</span><span class="kpi-val num" id="kComp">—</span><span class="kpi-sub" id="kCompSub">—</span></div>
     <div class="kpi"><span class="eyebrow">Bonus</span><span class="kpi-val num" id="kBonus">—</span><span class="kpi-sub" id="kBonusSub">—</span></div>
     <div class="kpi"><span class="eyebrow">Take-home cash</span><span class="kpi-val num" id="kNet">—</span><span class="kpi-sub" id="kNetSub">—</span></div>
@@ -313,7 +318,7 @@ footer.foot b{color:var(--ink-2); font-weight:600;}
 
       <div class="panel">
         <div class="panel-hd">
-          <h2>Where the money lands</h2>
+          <h2>Hours in, money out</h2>
           <span class="hint" id="bdHint">—</span>
         </div>
         <div class="panel-bd">
@@ -472,6 +477,9 @@ footer.foot b{color:var(--ink-2); font-weight:600;}
   const $ = id => document.getElementById(id);
 
   function renderKPIs(p, t){
+    $("kHours").textContent = num1.format(p.hours);
+    $("kHoursSub").textContent = num1.format(H0) + " booked + " + num1.format(p.remHours) + " still to book";
+    $("mFy").textContent = num1.format(p.hours);
     $("kComp").textContent  = usd0.format(p.comp);
     $("kCompSub").textContent = num0.format(p.hours) + " hrs × " + usd0.format(S.rate) + " × " + pctF(S.pct);
     $("kBonus").textContent = usd0.format(p.bonus);
@@ -492,7 +500,12 @@ footer.foot b{color:var(--ink-2); font-weight:600;}
 
   function renderBreakdown(p, t){
     $("bdHint").textContent = pctF(S.pct) + " of " + usd0.format(p.collections) + " collected";
+    const needHours = Math.max(0, (S.goal/S.pct - C0)/S.rate);
     const rows = [
+      ["Hours booked through Aug 15", num1.format(H0), ""],
+      ["Hours still to book at this plan", num1.format(p.remHours), ""],
+      ["Total fiscal year hours", num1.format(p.hours), "rule"],
+      ["Hours the goal needs, all year", num1.format(H0 + needHours), "gap"],
       ["Projected collections", usd0.format(p.collections), ""],
       ["Bonus pool at " + pctF(S.pct), usd0.format(p.comp), "rule"],
       ["Base salary", "(" + usd0.format(S.base).slice(1) + ")", ""],
